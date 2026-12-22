@@ -1,0 +1,76 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macos
+            # Universal: the package also runs on Intel Macs.
+            cmake_args: '"-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"'
+          - os: windows-latest
+            name: windows
+            cmake_args: ""
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # mx-code and the Max SDK; not recursive, mx-code's own SDK is unused.
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_args }}
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        working-directory: build
+        run: ctest -C Release --output-on-failure
+
+      # A tar keeps the file modes of the .mxo bundles; artifact uploads drop them.
+      - name: Archive externals
+        run: tar -cf externals.tar externals
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: externals-${{ matrix.name }}
+          path: externals.tar
+
+  # The Max package: macOS and Windows externals side by side, plus help and docs.
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: externals-*
+          path: dist
+
+      - name: Assemble
+        run: |
+          mkdir -p pkg/max-scripting
+          for t in dist/externals-*/externals.tar; do tar -xf "$t" -C pkg/max-scripting; done
+          cp -R help docs media README.md LICENSE pkg/max-scripting/
+          (cd pkg && zip -qry ../max-scripting.zip max-scripting)
+          unzip -l max-scripting.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: max-scripting
+          path: max-scripting.zip

@@ -1,0 +1,14 @@
+// Creates a toggle and a number box, connects them, and turns the toggle on.
+// Run it once: a second run creates a second pair.
+script newdefault demo_tog 480 560 toggle
+script newdefault demo_num 480 600 number
+script connect demo_tog 0 demo_num 0
+script send demo_tog 1
+
+// Moves both boxes 40 pixels right.
+script offset demo_tog 40 0, script offset demo_num 40 0
+
+// Queries. The replies appear in max_repl.
+max getversion
+max getsystem
+getrect

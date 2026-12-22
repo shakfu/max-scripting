@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<?xml-stylesheet href="./_c74_ref.xsl" type="text/xsl"?>
+
+<c74object name="max_code" module="max" category="Scripting">
+	<digest>Editor for messages to Max and to patchers</digest>
+	<description>Edits scripts of messages for Max and for patchers, with highlighting and completion. Each evaluation leaves the outlet as <m>run</m> and the text; connect it to a <o>max_repl</o>, which runs it. The text is saved with the patch and can be read from and written to a file.</description>
+
+	<!--METADATA-->
+	<metadatalist>
+		<metadata name="author">shakfu</metadata>
+		<metadata name="tag">Scripting</metadata>
+		<metadata name="tag">User Interface</metadata>
+	</metadatalist>
+
+	<!--INLETS-->
+	<inletlist>
+		<inlet id="0" type="message">
+			<digest>Messages and attributes</digest>
+			<description>Receives <m>bang</m>, <m>read</m>, <m>write</m>, <m>themes</m> and attribute messages.</description>
+		</inlet>
+	</inletlist>
+
+	<!--OUTLETS-->
+	<outletlist>
+		<outlet id="0" type="symbol">
+			<digest><m>run</m> and the text, for <o>max_repl</o></digest>
+			<description>The text is one symbol, so line breaks, commas, semicolons and quotes arrive intact.</description>
+		</outlet>
+	</outletlist>
+
+	<!--ARGUMENTS-->
+	<objarglist />
+
+	<!--MESSAGES-->
+	<methodlist>
+		<method name="bang">
+			<arglist />
+			<digest>Run the whole script</digest>
+			<description>Sends the whole text from the outlet, whatever is selected.</description>
+		</method>
+		<method name="read">
+			<arglist><arg name="path" type="symbol" optional="1" /></arglist>
+			<digest>Load a script</digest>
+			<description>Loads a text file and sets <at>file</at> to it. The path is absolute, starts with ~/, or is a name in Max's search path. Without a path, opens a dialog. When the file cannot be read, the text and <at>file</at> do not change. <m>read a.txt, bang</m> loads and runs.</description>
+		</method>
+		<method name="write">
+			<arglist><arg name="path" type="symbol" optional="1" /></arglist>
+			<digest>Save the script</digest>
+			<description>Writes the text to an absolute path (~/ is allowed) and sets <at>file</at> to it. An existing file is overwritten. Without a path, writes to <at>file</at>, or opens a dialog when <at>file</at> is empty.</description>
+		</method>
+		<method name="themes">
+			<arglist />
+			<digest>List the presets</digest>
+			<description>Posts the preset names and the one in use to the Max console.</description>
+		</method>
+		<method name="(keyboard)">
+			<arglist />
+			<digest>Edit and run</digest>
+			<description><br />Shift+Return: run the line or the selection.<br />Cmd+Return: run the paragraph or the selection.<br />Cmd+Shift+Return: run everything, or the selection.<br />Tab after a word: complete. Tab elsewhere: indent. Shift+Tab: outdent.<br />Cmd+Z, Cmd+Shift+Z: undo, redo.</description>
+		</method>
+		<method name="(mouse)">
+			<arglist />
+			<digest>Select, scroll, context menu</digest>
+			<description>Right-click opens a menu with the edit commands, Save (Save As... when <at>file</at> is empty) and Open....</description>
+		</method>
+	</methodlist>
+
+	<!--ATTRIBUTES-->
+	<attributelist>
+		<attribute name="file" get="1" set="1" type="symbol" size="1">
+			<digest>Script file</digest>
+			<description>A text file: an absolute path, or a name in Max's search path. Read when set and when the patch opens, if <at>autoload</at> is on. A file that is found wins over the text saved in the patch.</description>
+		</attribute>
+		<attribute name="autoload" get="1" set="1" type="int" size="1">
+			<digest>Read file when set</digest>
+			<description>Reads <at>file</at> when it is set and when the patch opens. Default 1.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="autowrite" get="1" set="1" type="int" size="1">
+			<digest>Write file after edits</digest>
+			<description>Writes <at>file</at> 400 ms after the last edit, and on deletion of the object. Default 0.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="readonly" get="1" set="1" type="int" size="1">
+			<digest>Disable editing</digest>
+			<description>Running and copying still work. Default 0.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="theme" get="1" set="1" type="symbol" size="1">
+			<digest>Color preset</digest>
+			<description>Copies a preset over the color attributes: onedark (default), catppuccin, dracula, nord, gruvbox, monokai, solarized. A color attribute set in the box overrides the preset.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="enum" /></attributelist>
+		</attribute>
+		<attribute name="fontsize" get="1" set="1" type="float" size="1">
+			<digest>Font size</digest>
+			<description>In points, clamped to 6-48. Default 12.</description>
+		</attribute>
+		<attribute name="tabwidth" get="1" set="1" type="int" size="1">
+			<digest>Indent width</digest>
+			<description>Spaces per indent level, clamped to 1-16. Default 4.</description>
+		</attribute>
+		<attribute name="wrap" get="1" set="1" type="int" size="1">
+			<digest>Wrap lines</digest>
+			<description>Wraps lines at the box width. Default 1.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="titlebar" get="1" set="1" type="int" size="1">
+			<digest>Show the title strip</digest>
+			<description>Default 1.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="completion" get="1" set="1" type="int" size="1">
+			<digest>Completion popup</digest>
+			<description>Tab after a word offers what fits the position: messages, script keywords, receivers or scripting names. Default 1.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="autoclose" get="1" set="1" type="int" size="1">
+			<digest>Close brackets and quotes</digest>
+			<description>Inserts the closing character. Default 1.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="scrollspeed" get="1" set="1" type="float" size="1">
+			<digest>Wheel and trackpad speed</digest>
+			<description>Multiplies the scroll distance, clamped to 0.05-50. Default 3.</description>
+		</attribute>
+		<attribute name="linenumbers" get="1" set="1" type="int" size="1">
+			<digest>Show line numbers</digest>
+			<description>Default 1.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="matchbrackets" get="1" set="1" type="int" size="1">
+			<digest>Highlight the matching bracket</digest>
+			<description>Default 1.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="blink" get="1" set="1" type="int" size="1">
+			<digest>Flash evaluated text</digest>
+			<description>Default 1.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="onoff" /></attributelist>
+		</attribute>
+		<attribute name="blinkduration" get="1" set="1" type="int" size="1">
+			<digest>Flash duration (ms)</digest>
+			<description>Clamped to 50-5000. Default 500.</description>
+		</attribute>
+		<attribute name="bgcolor" get="1" set="1" type="float" size="4">
+			<digest>Background color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="textcolor" get="1" set="1" type="float" size="4">
+			<digest>Text without another role color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="selcolor" get="1" set="1" type="float" size="4">
+			<digest>Selection color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="caretcolor" get="1" set="1" type="float" size="4">
+			<digest>Caret and focus ring color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="curlinecolor" get="1" set="1" type="float" size="4">
+			<digest>Current line band color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="keywordcolor" get="1" set="1" type="float" size="4">
+			<digest>script and hidden color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="builtincolor" get="1" set="1" type="float" size="4">
+			<digest>Documented messages color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="functioncolor" get="1" set="1" type="float" size="4">
+			<digest>Script keywords (newdefault, connect, ...) color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="typecolor" get="1" set="1" type="float" size="4">
+			<digest>Receiver names color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="metacolor" get="1" set="1" type="float" size="4">
+			<digest>Scripting names of objects color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="stringcolor" get="1" set="1" type="float" size="4">
+			<digest>Strings color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="escapecolor" get="1" set="1" type="float" size="4">
+			<digest>Unused role color</digest>
+			<description>Not used by this syntax. RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="numbercolor" get="1" set="1" type="float" size="4">
+			<digest>Numbers color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="specialcolor" get="1" set="1" type="float" size="4">
+			<digest>Unused role color</digest>
+			<description>Not used by this syntax. RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="commentcolor" get="1" set="1" type="float" size="4">
+			<digest>Comments color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="bracketcolor" get="1" set="1" type="float" size="4">
+			<digest>Unused role color</digest>
+			<description>Not used by this syntax. RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="operatorcolor" get="1" set="1" type="float" size="4">
+			<digest>; and , color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="matchcolor" get="1" set="1" type="float" size="4">
+			<digest>Matching bracket color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="blinkcolor" get="1" set="1" type="float" size="4">
+			<digest>Evaluation flash color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="barcolor" get="1" set="1" type="float" size="4">
+			<digest>Popup background color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="barhighlight" get="1" set="1" type="float" size="4">
+			<digest>Popup highlight color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="errorcolor" get="1" set="1" type="float" size="4">
+			<digest>Errors color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+		<attribute name="warningcolor" get="1" set="1" type="float" size="4">
+			<digest>Warnings color</digest>
+			<description>RGBA. Default from <at>theme</at>.</description>
+			<attributelist><attribute name="style" get="1" set="1" type="symbol" size="1" value="rgba" /></attributelist>
+		</attribute>
+	</attributelist>
+
+	<!--SEEALSO-->
+	<seealsolist>
+		<seealso name="max_repl" />
+		<seealso name="thispatcher" />
+		<seealso name="message" />
+	</seealsolist>
+
+	<discussion><o>max_code</o> runs nothing itself. Without a <o>max_repl</o> on its outlet, an evaluation has no effect. A newline ends a message; in a message box it is a space.</discussion>
+	<misc name="Syntax">
+		<entry name="Messages">
+			<description>script newdefault osc 20 20 cycle~ 440  -- a line goes to the target patcher<br />; max preempt 1  -- ; names a receiver<br />max getversion  -- max, dsp, jitter and #SM need no ;<br />script hide a, script hide b  -- , repeats the receiver<br />getrect  -- any patcher attribute: get&lt;name&gt;<br />// comment</description>
+		</entry>
+	</misc>
+	<misc name="Sample Script">
+		<entry name="max_code_demo.txt">
+			<description>In the package's media folder; load it with <m>read max_code_demo.txt</m>.<br /><br />// Creates a toggle and a number box, connects them, and turns the toggle on.<br />// Run it once: a second run creates a second pair.<br />script newdefault demo_tog 480 560 toggle<br />script newdefault demo_num 480 600 number<br />script connect demo_tog 0 demo_num 0<br />script send demo_tog 1<br /><br />// Moves both boxes 40 pixels right.<br />script offset demo_tog 40 0, script offset demo_num 40 0<br /><br />// Queries. The replies appear in max_repl.<br />max getversion<br />max getsystem<br />getrect</description>
+		</entry>
+	</misc>
+</c74object>
